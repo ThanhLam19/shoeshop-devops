@@ -1,11 +1,11 @@
 stages:
-    -build
-    -deploy
-    -checklog
+    - build
+    - deploy
+    - checklog
 
 build:
     stage: build
     script: 
-        -whoami
-        -pwd
-        -ls
+        - whoami
+        - pwd
+        - ls

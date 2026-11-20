@@ -9,3 +9,5 @@ build:
         - whoami
         - pwd
         - ls
+    tags: 
+        - dev-server

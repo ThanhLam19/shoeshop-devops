@@ -17,3 +17,5 @@ deploy:
         GIT_STRATEGY: none
     script: 
         - java -jar target/shoe-ShoppingCart-0.0.1-SNAPSHOT.jar
+    tags: 
+        - dev-server

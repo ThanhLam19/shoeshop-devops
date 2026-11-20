@@ -5,7 +5,15 @@ stages:
 
 build:
     stage: build
+    variables: 
+        GIT_STRATEGY: clone
     script: 
         - mvn install -DskipTests=True
     tags: 
         - dev-server
+deploy:
+    stage: deploy
+    variables: 
+        GIT_STRATEGY: none
+    script: 
+        - java -jar target/shoe-ShoppingCart-0.0.1-SNAPSHOT.jar

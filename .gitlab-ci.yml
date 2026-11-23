@@ -1,3 +1,9 @@
+variables: 
+    projectname: shoe-ShoppingCart
+    version: 0.0.1-SNAPSHOT
+    projectpath: /datas/$projectuser/
+    projectuser: shoeshop
+
 stages:
     - build
     - deploy
@@ -16,8 +22,9 @@ deploy:
     variables: 
         GIT_STRATEGY: none
     script: 
-        - sudo cp target/shoe-ShoppingCart-0.0.1-SNAPSHOT.jar /datas/shoeshop
-        - sudo chown shoeshop. /datas/shoeshop
-        - sudo su shoeshop -c "cd /datas/shoeshop;nohup java -jar target/shoe-ShoppingCart-0.0.1-SNAPSHOT.jar 2>&1 &"
+        - sudo cp target/$projectname-$version.jar $projectpath
+        - sudo chown $projectuser. $projectpath
+        - sudo su $projectuser -c"kill -9 $(ps -ef| grep $projectname-$version.jar | grep -v grep | awk '{print $2}')"
+        - sudo su $projectuser -c "cd $projectpath;nohup java -jar target/$projectname-$version.jar 2>&1 &"
     tags: 
         - dev-server

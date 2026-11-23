@@ -26,7 +26,7 @@ deploy:
     when: manual
     script: 
         - > 
-            if ["$GITLAB_USER_LOGIN"=='tlam']; then
+            if ["$GITLAB_USER_LOGIN"=='thanh lam']; then
                 sudo cp target/$projectname-$version.jar $projectpath
                 sudo chown $projectuser. $projectpath
                 sudo su $projectuser -c"kill -9 $(ps -ef| grep $projectname-$version.jar | grep -v grep | awk '{print $2}')"

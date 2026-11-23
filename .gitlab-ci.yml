@@ -17,6 +17,8 @@ build:
         - mvn install -DskipTests=True
     tags: 
         - dev-server
+    only:
+        - tags
 deploy:
     stage: deploy
     variables: 
@@ -28,3 +30,5 @@ deploy:
         - sudo su $projectuser -c "cd $projectpath;nohup java -jar $projectname-$version.jar > nohup.out 2>&1 &"
     tags: 
         - dev-server
+    only:
+        - tags

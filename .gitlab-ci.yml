@@ -1,53 +1,44 @@
 variables: 
-    projectname: shoe-ShoppingCart
-    version: 0.0.1-SNAPSHOT
-    projectpath: /datas/$projectuser/
-    projectuser: shoeshop
+    #domain/project-registry/project-gitlab:tag_commit
+    # registry.lntlam.online/project_1/shoeshop:v0.0.10_fjio120
+    DOCKER_IMAGE: ${REGISTRY_URL}/${REGISTRY_PROJECT}/${CI_PROJECT_NAME}:${CI_COMMIT_TAG}_${CI_COMMIT_SHORT_SHA}
 
 stages:
-    - build
+    - buildandpush
     - deploy
     - showlog
 
-build:
-    stage: build
+buildandpush:
+    stage: buildandpush
     variables: 
         GIT_STRATEGY: clone
+    before_script:
+        - docker login ${REGISTRY_URL} -u ${REGISTRY_USER} -p ${REGISTRY_PASSWORD}
     script: 
-        - mvn install -DskipTests=True
+        - docker build -t $DOCKER_IMAGE .
+        - docker push $DOCKER_IMAGE
     tags: 
         - dev-server
     only:
         - tags
-deploy:
-    stage: deploy
-    variables: 
-        GIT_STRATEGY: none
-    when: manual
-    script: 
-        - > 
-            if [ "$GITLAB_USER_LOGIN" = "tlam" ]; then
-                sudo cp target/$projectname-$version.jar $projectpath
-                sudo chown $projectuser. $projectpath
-                sudo su $projectuser -c"kill -9 $(ps -ef| grep $projectname-$version.jar | grep -v grep | awk '{print $2}')"
-                sudo su $projectuser -c "cd $projectpath;nohup java -jar $projectname-$version.jar > nohup.out 2>&1 &"
-            else 
-                echo "permission denied"
-                exit 1
-            fi
-    tags: 
-        - dev-server
-    only:
-        - tags
+# deploy:
+#     stage: deploy
+#     variables: 
+#         GIT_STRATEGY: none
+#     when: manual
+#     script: 
+#     tags: 
+#         - dev-server
+#     only:
+#         - tags
 
-showlog:
-    stage: showlog
-    variables: 
-        GIT_STRATEGY: none
-    when: manual
-    script: 
-        - sudo su $projectuser -c "cd $projectpath;tail -n 10000 nohup.out"
-    tags: 
-        - dev-server
-    only:
-        - tags
+# showlog:
+#     stage: showlog
+#     variables: 
+#         GIT_STRATEGY: none
+#     when: manual
+#     script: 
+#     tags: 
+#         - dev-server
+#     only:
+#         - tags

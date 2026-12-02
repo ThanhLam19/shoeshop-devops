@@ -11,7 +11,7 @@
 	<groupId>com.example</groupId>
 	<artifactId>shoe-ShoppingCart</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>shoe-ShopingCart</name>
+	<name>shoe-ShoppingCart</name>
 	<description>shoe Shopping Cart</description>
 
 	<properties>

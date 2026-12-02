@@ -2,7 +2,7 @@ variables:
     #domain/project-registry/project-gitlab:tag_commit
     # registry.lntlam.online/project_1/shoeshop:v0.0.10_fjio120
     DOCKER_IMAGE: ${REGISTRY_URL}/${REGISTRY_PROJECT}/${CI_PROJECT_NAME}:${CI_COMMIT_TAG}_${CI_COMMIT_SHORT_SHA}
-
+    DOCKER_CONTAINER: ${CI_PROJECT_NAME}
 stages:
     - buildandpush
     - deploy
@@ -21,24 +21,29 @@ buildandpush:
         - dev-server
     only:
         - tags
-# deploy:
-#     stage: deploy
-#     variables: 
-#         GIT_STRATEGY: none
-#     when: manual
-#     script: 
-#     tags: 
-#         - dev-server
-#     only:
-#         - tags
+deploy:
+    stage: deploy
+    variables: 
+        GIT_STRATEGY: none
+    before_script: 
+        - docker login ${REGISTRY_URL} -u ${REGISTRY_USER} -p ${REGISTRY_PASSWORD}
+    script: 
+        - docker pull $DOCKER_IMAGE
+        - docker rm -f $DOCKER_CONTAINER
+        - docker run --name $DOCKER_CONTAINER -dp 8080:8080 $DOCKER_IMAGE
+    tags: 
+        - dev-server
+    only:
+        - tags
 
-# showlog:
-#     stage: showlog
-#     variables: 
-#         GIT_STRATEGY: none
-#     when: manual
-#     script: 
-#     tags: 
-#         - dev-server
-#     only:
-#         - tags
+showlog:
+    stage: showlog
+    variables: 
+        GIT_STRATEGY: none
+    script: 
+        - sleep 20
+        - docker logs $DOCKER_CONTAINER
+    tags: 
+        - dev-server
+    only:
+        - tags

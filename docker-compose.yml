@@ -1,3 +1,7 @@
+variables: 
+    #domain/project-registry/project-gitlab:tag_commit
+    # registry.lntlam.online/project_1/shoeshop:v0.0.10_fjio120
+    DOCKER_IMAGE: ${REGISTRY_URL}/${REGISTRY_PROJECT}/${CI_PROJECT_NAME}:${CI_COMMIT_TAG}_${CI_COMMIT_SHORT_SHA}
 services:
   db1:
     image: mariadb:10.6
@@ -12,7 +16,7 @@ services:
     container_name: mariadb-1
     restart: always
   app-backend:
-    image: shoeshop:v4
+    image: $DOCKER_IMAGES
     ports:
       - "8081:8080"
     container_name: shoeshop-1

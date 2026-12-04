@@ -30,7 +30,8 @@ deploy:
     script: 
         - docker pull $DOCKER_IMAGE
         - docker rm -f $DOCKER_CONTAINER
-        - docker run --name $DOCKER_CONTAINER -dp 8080:8080 $DOCKER_IMAGE
+        - sudo rm -f /db/mariadb-1/*
+        - docker compose up -d
     tags: 
         - dev-server
     only:

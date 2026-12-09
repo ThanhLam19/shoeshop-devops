@@ -1,48 +1,61 @@
-variables: 
-    #domain/project-registry/project-gitlab:tag_commit
-    # registry.lntlam.online/project_1/shoeshop:v0.0.10_fjio120
-    DOCKER_IMAGE: ${REGISTRY_URL}/${REGISTRY_PROJECT}/${CI_PROJECT_NAME}:${CI_COMMIT_TAG}_${CI_COMMIT_SHORT_SHA}
-    DOCKER_CONTAINER: ${CI_PROJECT_NAME}
+variables:
+  #domain/project-registry/project-gitlab:tag_commit
+  # registry.lntlam.online/project_1/shoeshop:v0.0.10_fjio120
+  DOCKER_IMAGE: ${REGISTRY_URL}/${REGISTRY_PROJECT}/${CI_PROJECT_NAME}:${CI_COMMIT_TAG}_${CI_COMMIT_SHORT_SHA}
+  DOCKER_CONTAINER: shoeshop-1
+
 stages:
-    - buildandpush
-    - deploy
-    - showlog
+  - buildandpush
+  - deploy
+  - verify
+
+.docker_login:
+  before_script:
+    - echo "$REGISTRY_PASSWORD" | docker login "$REGISTRY_URL" -u "$REGISTRY_USER" --password-stdin
 
 buildandpush:
-    stage: buildandpush
-    variables: 
-        GIT_STRATEGY: clone
-    before_script:
-        - docker login ${REGISTRY_URL} -u ${REGISTRY_USER} -p ${REGISTRY_PASSWORD}
-    script: 
-        - docker build -t $DOCKER_IMAGE .
-        - docker push $DOCKER_IMAGE
-    tags: 
-        - dev-server
-    only:
-        - tags
-deploy:
-    stage: deploy
-    variables: 
-        GIT_STRATEGY: none
-    before_script: 
-        - docker login ${REGISTRY_URL} -u ${REGISTRY_USER} -p ${REGISTRY_PASSWORD}
-    script: 
-        - docker pull $DOCKER_IMAGE
-        - docker compose up -d
-    tags: 
-        - dev-server
-    only:
-        - tags
+  stage: buildandpush
+  extends: .docker_login
+  variables:
+    GIT_STRATEGY: clone
+  script:
+    - docker build -t "$DOCKER_IMAGE" .
+    - docker push "$DOCKER_IMAGE"
+  tags:
+    - dev-server
+  rules:
+    - if: $CI_COMMIT_TAG
 
-showlog:
-    stage: showlog
-    variables: 
-        GIT_STRATEGY: none
-    script: 
-        - sleep 20
-        - docker logs $DOCKER_CONTAINER
-    tags: 
-        - dev-server
-    only:
-        - tags
+deploy:
+  stage: deploy
+  extends: .docker_login
+  script:
+    - docker pull "$DOCKER_IMAGE"
+    - docker compose up -d
+  tags:
+    - dev-server
+  rules:
+    - if: $CI_COMMIT_TAG
+
+verify:
+  stage: verify
+  variables:
+    GIT_STRATEGY: none
+  script:
+    - |
+      for i in $(seq 1 30); do
+        status=$(docker inspect --format '{{.State.Health.Status}}' "$DOCKER_CONTAINER" 2>/dev/null || echo "not-found")
+        echo "[$i/30] health = $status"
+        if [ "$status" = "healthy" ]; then
+          docker logs --tail 30 "$DOCKER_CONTAINER"
+          exit 0
+        fi
+        sleep 5
+      done
+      echo "App is not healthy after 150s. Last 100 log lines:"
+      docker logs --tail 100 "$DOCKER_CONTAINER"
+      exit 1
+  tags:
+    - dev-server
+  rules:
+    - if: $CI_COMMIT_TAG

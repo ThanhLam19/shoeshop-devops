@@ -1,0 +1,17 @@
+# Secrets / cấu hình local
+.env
+
+# Build output của Maven
+target/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+.classpath
+.project
+.settings/
+
+# OS
+.DS_Store
+Thumbs.db

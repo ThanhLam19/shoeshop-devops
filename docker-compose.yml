@@ -1,23 +1,39 @@
+
 services:
   db1:
     image: mariadb:10.6
-    volumes:
-      - /db/mariadb-1:/var/lib/mysql
-      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
-    environment:
-      MARIADB_ROOT_PASSWORD: root
-      MARIADB_DATABASE: shoeshopdb
-    ports:
-      - "3307:3306"
     container_name: mariadb-1
     restart: always
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?DB_ROOT_PASSWORD is none}
+      MARIADB_DATABASE: shoeshopdb
+      MARIADB_USER: shoeshop
+      MARIADB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is none}
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./shoe_shopdb.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    ports:
+      - "127.0.0.1:3307:3306"
+    healthcheck:
+      test: ["CMD-SHELL", "mariadb-admin ping -h 127.0.0.1 --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
   app-backend:
-    image: $DOCKER_IMAGE
+    image: ${DOCKER_IMAGE:?DOCKER_IMAGE chưa được set}
+    container_name: shoeshop-1   
+    restart: always
+    depends_on:
+      db1:
+        condition: service_healthy  
     ports:
       - "8081:8080"
-    container_name: shoeshop-1
-    restart: always
     environment:
       SPRING_DATASOURCE_URL: jdbc:mysql://db1:3306/shoeshopdb
-      SPRING_DATASOURCE_USERNAME: root
-      SPRING_DATASOURCE_PASSWORD: root
+      SPRING_DATASOURCE_USERNAME: shoeshop
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+
+volumes:
+  db_data:

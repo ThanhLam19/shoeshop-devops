@@ -1,0 +1,10 @@
+.git
+.gitignore
+.gitlab-ci.yml
+.dockerignore
+.env
+.env.*
+docker-compose.yml
+*.sql
+README.md
+target

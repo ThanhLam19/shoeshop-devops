@@ -73,7 +73,7 @@ INSERT INTO `Orders` (`ID`, `AMOUNT`, `CUSTOMER_ADDRESS`, `CUSTOMER_EMAIL`, `CUS
 -- Table structure for table `order_details`
 --
 
-CREATE TABLE `Order_details` (
+CREATE TABLE `Order_Details` (
   `ID` varchar(50) COLLATE latin1_general_ci NOT NULL,
   `AMOUNT` double NOT NULL,
   `PRICE` double NOT NULL,
@@ -86,7 +86,7 @@ CREATE TABLE `Order_details` (
 -- Dumping data for table `order_details`
 --
 
-INSERT INTO `Order_details` (`ID`, `AMOUNT`, `PRICE`, `QUANITY`, `ORDER_ID`, `PRODUCT_ID`) VALUES
+INSERT INTO `Order_Details` (`ID`, `AMOUNT`, `PRICE`, `QUANITY`, `ORDER_ID`, `PRODUCT_ID`) VALUES
 ('29805425-7ab9-4665-8e67-212e75a9de29', 12, 12, 1, 'b5ba86bd-144d-4a85-9563-3c373b216efe', 'S-008'),
 ('aa832e86-b27a-4ac1-9ec1-777db8644388', 12, 12, 1, 'b5ba86bd-144d-4a85-9563-3c373b216efe', 'S004');
 
@@ -151,7 +151,7 @@ ALTER TABLE `Orders`
 --
 -- Indexes for table `order_details`
 --
-ALTER TABLE `Order_details`
+ALTER TABLE `Order_Details`
   ADD PRIMARY KEY (`ID`),
   ADD KEY `ORDER_DETAIL_ORD_FK` (`ORDER_ID`),
   ADD KEY `ORDER_DETAIL_PROD_FK` (`PRODUCT_ID`);
@@ -169,7 +169,7 @@ ALTER TABLE `Products`
 --
 -- Constraints for table `order_details`
 --
-ALTER TABLE `Order_details`
+ALTER TABLE `Order_Details`
   ADD CONSTRAINT `ORDER_DETAIL_ORD_FK` FOREIGN KEY (`ORDER_ID`) REFERENCES `Orders` (`ID`),
   ADD CONSTRAINT `ORDER_DETAIL_PROD_FK` FOREIGN KEY (`PRODUCT_ID`) REFERENCES `Products` (`CODE`);
 COMMIT;
